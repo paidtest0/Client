@@ -5,7 +5,7 @@ window.INSTAHUB_CONFIG = {
   tagline: "",
   supabaseUrl: "https://huubfqmnspavkldqcjdz.supabase.co",
   supabasePublishableKey: "sb_publishable_9I_HzdH4aurQZeM09SJAmw_MDyKNkw0",
-  workerUrl: "https://client.priyayadav2185454.workers.dev",
+  workerUrl: "https://instahub-api.priyayadav2185454.workers.dev",
   supportEmail: "support@example.com",
   currency: "INR",
   currencySymbol: "₹",
