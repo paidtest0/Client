@@ -1,6 +1,6 @@
 
 name = "instahub-api"
-main = "worker/index.js"
+main = "index.js"
 compatibility_date = "2026-12-21"
 workers_dev = true
 
