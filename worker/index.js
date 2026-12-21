@@ -2,7 +2,7 @@
 const cors = {
   "access-control-allow-origin": "*",
   "access-control-allow-methods": "GET,POST,OPTIONS",
-  "access-control-allow-headers": "authorization,content-type"
+  "access-control-allow-headers": "authorization,content-type,x-telegram-bot-api-secret-token"
 };
 
 const json = (data, status = 200) =>
@@ -707,7 +707,7 @@ async function playback(env, request, url) {
 
   let r = await sb(
     env,
-    `/rest/v1/videos?select=id,title,status,access_level,playback_url,download_url&id=eq.${enc(id)}&status=eq.published`
+    `/rest/v1/videos?select=id,title,status,access_level,playback_url,download_url,source_type&id=eq.${enc(id)}&status=eq.published`
   );
 
   let a = await r.json().catch(() => []);
@@ -743,6 +743,17 @@ async function playback(env, request, url) {
 
   if (!v.playback_url) {
     return json({ error: "Stream URL is not configured on this video." }, 404);
+  }
+
+  let stream;
+  try {
+    stream = new URL(v.playback_url);
+  } catch {
+    return json({ error: "Saved playback URL is invalid." }, 400);
+  }
+
+  if (stream.protocol !== "https:") {
+    return json({ error: "Playback URL must use HTTPS." }, 400);
   }
 
   return json({
@@ -825,12 +836,28 @@ export default {
     }
 
     if (url.pathname === "/api/health") {
+      const required = [
+        "SUPABASE_URL",
+        "SUPABASE_PUBLISHABLE_KEY",
+        "SUPABASE_SERVICE_ROLE_KEY"
+      ];
+      const missing = required.filter(key => !env[key]);
+
       return json({
-        ok: true,
-        service: "Instahub Worker",
-        version: "2",
-        database: "configured-at-request"
-      });
+        ok: missing.length === 0,
+        service: "Instahub API",
+        version: "3",
+        configured: {
+          supabaseUrl: !!env.SUPABASE_URL,
+          publishableKey: !!env.SUPABASE_PUBLISHABLE_KEY,
+          serviceRoleKey: !!env.SUPABASE_SERVICE_ROLE_KEY,
+          telegramBot: !!env.TELEGRAM_BOT_TOKEN,
+          telegramOwners: !!env.TELEGRAM_OWNER_IDS,
+          telegramWebhookSecret: !!env.TELEGRAM_WEBHOOK_SECRET,
+          publicSiteUrl: !!env.PUBLIC_SITE_URL
+        },
+        missing
+      }, missing.length ? 503 : 200);
     }
 
     if (url.pathname === "/") {
@@ -853,7 +880,10 @@ export default {
       const secret = request.headers.get("x-telegram-bot-api-secret-token");
 
       if (!env.TELEGRAM_WEBHOOK_SECRET || secret !== env.TELEGRAM_WEBHOOK_SECRET) {
-        return new Response("Forbidden", { status: 403 });
+        return new Response("Forbidden", {
+          status: 403,
+          headers: cors
+        });
       }
 
       try {
@@ -863,7 +893,7 @@ export default {
         console.error("Telegram webhook:", e);
       }
 
-      return new Response("OK");
+      return new Response("OK", { headers: cors });
     }
 
     return json({ error: "Not found" }, 404);
