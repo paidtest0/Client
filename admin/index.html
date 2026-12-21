@@ -1,0 +1,181 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0811">
+<meta name="robots" content="index,follow">
+<title>Instahub</title>
+<link rel="icon" href="../assets/img/icon.svg">
+<link rel="stylesheet" href="../assets/css/app.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/supabase.js"></script>
+<script src="../assets/js/app.js" defer></script>
+</head>
+<body>
+<main id="admin-page" class="admin-shell">
+<div id="admin-gate" class="form-shell">
+<div class="eyebrow">OWNER CONSOLE</div>
+<h1>Admin access</h1>
+<p id="admin-error" class="muted">Checking admin permission…</p>
+<a class="btn" href="../login.html">Login</a>
+</div>
+
+<div id="admin-app" class="hidden">
+<div class="admin-top">
+<div>
+<div class="eyebrow">INSTAHUB CONTROL ROOM</div>
+<h1 class="brand" data-brand>Instahub</h1>
+<p class="muted">Website and content operations</p>
+</div>
+<button id="logout-btn" data-logout class="btn btn-outline">Logout</button>
+</div>
+
+<div class="stat-grid">
+<div class="stat">Members<b id="stat-users">—</b></div>
+<div class="stat">Posts<b id="stat-posts">—</b></div>
+<div class="stat">Pending payments<b id="stat-payments">—</b></div>
+</div>
+
+<div class="admin-tabs">
+<button class="active" data-tab="posts">Posts</button>
+<button data-tab="categories">Categories</button>
+<button data-tab="plans">Plans</button>
+<button data-tab="ads">Ads</button>
+<button data-tab="members">Members</button>
+<button data-tab="payments">Payments</button>
+</div>
+
+<section data-admin-panel="posts">
+<div class="content-panel">
+<h2>Create / Edit post</h2>
+<form id="post-form">
+<input type="hidden" name="post_id">
+<div class="admin-grid">
+<div class="field"><label>Title</label><input name="title" required></div>
+<div class="field"><label>Poster / Thumbnail URL</label><input name="poster" type="url" placeholder="https://..."></div>
+<div class="field"><label>Category</label><select name="category" id="post-category"><option value="">No category</option></select></div>
+<div class="field"><label>Access</label><select name="access"><option value="free">Standard</option><option value="premium">Premium plan required</option></select></div>
+<div class="field"><label>Publish status</label><select name="status"><option value="draft">Draft</option><option value="published">Public</option><option value="archived">Archived</option></select></div>
+<div class="field"><label>Browser-compatible stream URL (MP4 / HLS / WebM)</label><input name="stream" type="url" required></div>
+<div class="field"><label>Separate download URL</label><input name="download" type="url"></div>
+</div>
+<div class="field"><label>Description</label><textarea name="description"></textarea></div>
+<label class="checkline"><input name="rights" type="checkbox" required> I verified distribution rights for this content.</label>
+<label class="checkline"><input name="consent" type="checkbox" required> I verified all performers are adults and gave informed consent.</label>
+<button class="btn">Save post</button>
+<button class="btn btn-outline" type="reset">Clear form</button>
+</form>
+</div>
+
+<div class="content-panel" style="margin-top:16px">
+<h2>Published / saved posts</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Title</th><th>Category</th><th>Access</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="admin-posts"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="hidden" data-admin-panel="categories">
+<div class="admin-grid">
+<div class="content-panel">
+<h2>Add category</h2>
+<form id="category-form">
+<div class="field"><label>Category name</label><input name="name" required></div>
+<button class="btn">Add category</button>
+</form>
+</div>
+<div class="content-panel">
+<h2>Categories</h2>
+<div id="admin-categories"></div>
+</div>
+</div>
+</section>
+
+<section class="hidden" data-admin-panel="plans">
+<div class="admin-grid">
+<div class="content-panel">
+<h2>Add membership plan</h2>
+<form id="plan-form">
+<div class="field"><label>Plan name</label><input name="name" required></div>
+<div class="field"><label>Description</label><textarea name="description"></textarea></div>
+<div class="field"><label>Price (INR)</label><input name="price" type="number" min="1" required></div>
+<div class="field"><label>Duration (days)</label><input name="days" type="number" min="1" required></div>
+<button class="btn">Create plan</button>
+</form>
+</div>
+<div class="content-panel">
+<h2>Plans</h2>
+<div id="admin-plans"></div>
+</div>
+</div>
+</section>
+
+<section class="hidden" data-admin-panel="ads">
+<div class="admin-grid">
+<div class="content-panel">
+<h2>Configure ad placement</h2>
+<form id="ad-form">
+<div class="field"><label>Placement key</label><input name="slot" placeholder="home_top" required></div>
+<div class="field"><label>Placement label</label><input name="label" required></div>
+<div class="field"><label>Ad network code / HTML snippet</label><textarea name="code" required></textarea><small>Only paste trusted ad-network code. It runs in an isolated sandboxed frame.</small></div>
+<label class="checkline"><input name="enabled" type="checkbox" checked> Enabled</label>
+<button class="btn">Save ad slot</button>
+</form>
+</div>
+<div class="content-panel">
+<h2>Existing ad placements</h2>
+<div id="admin-ads"></div>
+<p class="form-note">Built-in slots: home_top, home_after_4, home_after_8, home_after_16, home_bottom, video_before, video_after, plans_top, account_top, login_top, site_header, footer_bottom.</p>
+</div>
+</div>
+</section>
+
+<section class="hidden" data-admin-panel="members">
+<div class="admin-grid">
+<div class="content-panel">
+<h2>Create member login</h2>
+<form id="member-form">
+<div class="field"><label>Display name</label><input name="name" required></div>
+<div class="field"><label>Member email / login ID</label><input name="email" type="email" required></div>
+<div class="field"><label>Temporary password</label><input name="password" type="password" minlength="10" required></div>
+<button class="btn">Create login</button>
+</form>
+<p class="form-note">This uses the Cloudflare Worker. Configure SUPABASE_SERVICE_ROLE_KEY on Worker secrets first. Send credentials to the member securely.</p>
+</div>
+<div class="content-panel">
+<h2>Recent members</h2>
+<div id="admin-users"></div>
+</div>
+</div>
+</section>
+
+<section class="hidden" data-admin-panel="payments">
+<div class="content-panel">
+<h2>Pending payment requests</h2>
+<p class="form-note">Verify the transaction in your payment account before approving it.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Member</th><th>Plan</th><th>Amount</th><th>Reference</th><th>Action</th></tr></thead>
+<tbody id="admin-payment-list"></tbody>
+</table>
+</div>
+</div>
+</section>
+</div>
+</main>
+
+<footer class="site-footer">
+<div><span data-brand>Instahub</span> · <span data-tagline></span> · <a data-support href="mailto:support@example.com">Support</a></div>
+<p>18+ only. Only lawful, consensual, rights-authorized adult content is permitted. Report and takedown requests must be handled promptly.</p>
+<a class="muted-link" href="../terms.html">Terms</a> ·
+<a class="muted-link" href="../privacy.html">Privacy</a>
+</footer>
+<div id="toast" class="toast"></div>
+</body>
+</html>
