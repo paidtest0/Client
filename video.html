@@ -1,0 +1,89 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b0811">
+  <meta name="robots" content="index,follow">
+  <title>Instahub</title>
+  <link rel="icon" href="assets/img/icon.svg">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/supabase.js"></script>
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-wrap">
+      <a href="index.html">
+        <span class="brand" data-brand>Instahub</span>
+        <span class="brand-sub" data-tagline>Unfiltered. Unlocked. Unforgettable.</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="account.html">Account</a>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn btn-outline" href="login.html">Login</a>
+        <a class="btn" href="admin/">Owner</a>
+      </div>
+    </div>
+  </header>
+
+  <div data-ad-slot="site_header" class="ad-slot"></div>
+
+  <main id="video-page" class="container">
+    <div data-ad-slot="video_before" class="ad-slot"></div>
+
+    <div class="player-layout">
+      <section>
+        <div class="video-box" id="player-wrap">
+          <video id="media-player" controls playsinline preload="metadata"></video>
+        </div>
+
+        <div class="player-msg" id="player-message">
+          Checking playback access…
+        </div>
+
+        <div class="download-row">
+          <a id="download-link" class="btn btn-outline hidden"
+             target="_blank" rel="noopener">
+            Download separately
+          </a>
+          <a id="player-action" class="btn hidden" href="login.html">
+            Continue
+          </a>
+        </div>
+
+        <div data-ad-slot="video_after" class="ad-slot"></div>
+      </section>
+
+      <aside class="post-details">
+        <div class="eyebrow" id="video-category"></div>
+        <h1 id="video-title">Loading title…</h1>
+        <p id="video-desc"></p>
+        <img id="video-poster" class="poster-preview" alt="Post poster">
+      </aside>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+  <div data-ad-slot="footer_bottom" class="ad-slot"></div>
+
+  <footer class="site-footer">
+    <div>
+      <span data-brand>Instahub</span> ·
+      <span data-tagline></span> ·
+      <a data-support href="mailto:support@example.com">Support</a>
+    </div>
+    <p>18+ only. Only lawful, consensual, rights-authorized adult content is permitted. Report and takedown requests must be handled promptly.</p>
+    <a class="muted-link" href="terms.html">Terms</a> ·
+    <a class="muted-link" href="privacy.html">Privacy</a>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+</body>
+</html>
